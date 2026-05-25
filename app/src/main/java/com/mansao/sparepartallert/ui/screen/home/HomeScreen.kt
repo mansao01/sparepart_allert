@@ -1,5 +1,7 @@
 package com.mansao.sparepartallert.ui.screen.home
 
+import android.util.Log
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -13,22 +15,24 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.mansao.sparepartallert.data.local.model.SparepartAllertData
 import com.mansao.sparepartallert.ui.common.UiState
 import com.mansao.sparepartallert.ui.coponent.SoListItem
+import com.mansao.sparepartallert.ui.screen.SharedViewModel
 
 @Composable
 fun HomeScreen(
     navigateToAdd: () -> Unit,
+    navigateToDetail: () -> Unit,
+    sharedViewModel: SharedViewModel,
     homeScreenViewModel: HomeScreenViewModel = hiltViewModel()
 ) {
     homeScreenViewModel.getAllData()
-    Scaffold (
-            floatingActionButton = { AddListFAB(navigateToAdd) }
-            ) { scaffoldPadding ->
+    Scaffold(
+        floatingActionButton = { AddListFAB(navigateToAdd) }
+    ) { scaffoldPadding ->
         Column(Modifier.padding(scaffoldPadding)) {
 
             homeScreenViewModel.uiState.collectAsState(initial = UiState.Standby).value.let { uiState ->
@@ -36,7 +40,11 @@ fun HomeScreen(
                     is UiState.Error -> {}
                     UiState.Standby -> {}
                     is UiState.Success -> {
-                        HomeScreenContent(uiState.data)
+                        HomeScreenContent(
+                            dataList = uiState.data,
+                            navigateToDetail = navigateToDetail,
+                            sharedViewModel = sharedViewModel
+                        )
                     }
                 }
             }
@@ -46,14 +54,24 @@ fun HomeScreen(
 
 
 @Composable
-fun HomeScreenContent(dataList: List<SparepartAllertData>) {
+fun HomeScreenContent(
+    dataList: List<SparepartAllertData>,
+    navigateToDetail: () -> Unit,
+    sharedViewModel: SharedViewModel
+) {
     LazyColumn(
         modifier = Modifier
             .fillMaxWidth()
             .padding(12.dp)
     ) {
         items(dataList) {
-            SoListItem(sparepartAllertData = it)
+            SoListItem(
+                sparepartAllertData = it,
+               modifier = Modifier.clickable{
+                   navigateToDetail()
+                   it.id?.let { newId  ->sharedViewModel.updateSoId(newId) }
+               }
+            )
         }
     }
 

@@ -7,7 +7,7 @@ import com.mansao.sparepartallert.data.local.model.SparepartAllertData
 
 @Database(
     entities = [SparepartAllertData::class],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 abstract class RoomDatabase : RoomDatabase() {

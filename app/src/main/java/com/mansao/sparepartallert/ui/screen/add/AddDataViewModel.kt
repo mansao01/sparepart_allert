@@ -17,8 +17,9 @@ import javax.inject.Inject
 class AddDataViewModel @Inject constructor(
     val repository: SparepartAllertRepository
 ) : ViewModel() {
+    private val _uiState = MutableStateFlow<UiState<String>>(UiState.Standby)
+    val uiState: StateFlow<UiState<String>> = _uiState.asStateFlow()
 
-    // --- Form Inputs State ---
     private val _soNumber = MutableStateFlow("")
     val soNumber: StateFlow<String> = _soNumber.asStateFlow()
 
@@ -37,13 +38,11 @@ class AddDataViewModel @Inject constructor(
     private val _note = MutableStateFlow("")
     val note: StateFlow<String> = _note.asStateFlow()
 
-    // --- Dropdown Menu Options ---
+    private val _imagePath = MutableStateFlow("")
+    val imagePath: StateFlow<String> = _imagePath.asStateFlow()
+
     val bankOptions = listOf("BCA", "BRI", "BDI", "BNI", "BTN", "BSI")
     val machineOptions = listOf("SR", "VS")
-
-    // --- Network / Operation State ---
-    private val _uiState = MutableStateFlow<UiState<String>>(UiState.Standby)
-    val uiState: StateFlow<UiState<String>> = _uiState.asStateFlow()
 
     // --- State Update Functions (Events) ---
     fun onSoNumberChanged(newValue: String) {
@@ -70,6 +69,10 @@ class AddDataViewModel @Inject constructor(
         _note.value = newValue.trim()
     }
 
+    fun onImagePathChanged(newValue: String){
+        _imagePath.value = newValue.trim()
+    }
+
     // --- Database Operation ---
     fun insertData() {
         viewModelScope.launch {
@@ -81,7 +84,8 @@ class AddDataViewModel @Inject constructor(
                     bank = _bank.value,
                     machineId = _machineId.value,
                     machineType = _machineType.value,
-                    note = _note.value
+                    note = _note.value,
+                    imageFilePath = _imagePath.value
                 )
                 repository.insertData(data)
                 _uiState.value = UiState.Success("Success")

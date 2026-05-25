@@ -31,7 +31,9 @@ abstract class AppModule {
                 context,
                 RoomDatabase::class.java,
                 "sparepart_allert_db"
-            ).build()
+            )
+                .fallbackToDestructiveMigration(false)
+                .build()
         }
 
         @Singleton
