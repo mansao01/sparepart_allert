@@ -16,25 +16,32 @@ import com.mansao.sparepartallert.utils.canGoBack
 @Composable
 fun SparepartAllertApp(
     navController: NavHostController = rememberNavController(),
-    sharedViewModel: SharedViewModel = viewModel()
 ) {
+    val sharedViewModel: SharedViewModel = viewModel()
     NavHost(navController = navController, startDestination = Screen.HomeScreen.route) {
         composable(Screen.HomeScreen.route) {
             HomeScreen(
                 navigateToAdd = { navController.navigate(Screen.AddScreen.route) },
-                navigateToDetail = {navController.navigate(Screen.DetailScreen.route)},
-                sharedViewModel=sharedViewModel
+                navigateToDetail = { navController.navigate(Screen.DetailScreen.route) },
+                sharedViewModel = sharedViewModel
             )
         }
 
         composable(Screen.AddScreen.route) {
             AddDataScreen(
-                navigateBack = { if (navController.canGoBack) navController.popBackStack() }
+                navigateBack = {
+                    if (navController.canGoBack) navController.popBackStack()
+                }
             )
         }
 
         composable(Screen.DetailScreen.route) {
-            DetailScreen(sharedViewModel = sharedViewModel)
+            DetailScreen(
+                sharedViewModel = sharedViewModel,
+                navigateBack = {
+                    if (navController.canGoBack) navController.popBackStack()
+                }
+            )
         }
     }
 

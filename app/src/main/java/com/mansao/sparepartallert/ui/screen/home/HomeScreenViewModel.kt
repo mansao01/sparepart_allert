@@ -23,13 +23,13 @@ class HomeScreenViewModel @Inject constructor(
         getAllData()
     }
 
-    private fun setLoadingState() {
+    private fun setToStandby() {
         _uiState.value = UiState.Standby
 
     }
 
     fun getAllData() {
-        setLoadingState()
+        setToStandby()
         viewModelScope.launch {
             try {
                 val data = repository.getAllData()

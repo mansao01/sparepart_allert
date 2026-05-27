@@ -10,6 +10,8 @@ interface SparepartAllertRepository {
 
     suspend fun getAllData(): List<SparepartAllertData>
 
+    suspend fun getDetailData(id: Int): SparepartAllertData
+
     suspend fun finishAllert(id: Int, finished: Boolean = true): Int
 }
 
@@ -24,6 +26,10 @@ class SparepartAllertRepositoryImpl @Inject constructor(
     override suspend fun getAllData(): List<SparepartAllertData> {
         val data = roomDatabase.dao().getAllData()
         return data
+    }
+
+    override suspend fun getDetailData(id:Int): SparepartAllertData {
+        return roomDatabase.dao().getDetailData(id)
     }
 
     override suspend fun finishAllert(id: Int, finished: Boolean): Int {

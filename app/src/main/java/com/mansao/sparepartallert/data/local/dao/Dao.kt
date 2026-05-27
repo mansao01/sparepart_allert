@@ -15,6 +15,9 @@ interface SparepartDao {
     @Query("SELECT * FROM sparepart_data")
     suspend fun getAllData(): List<SparepartAllertData>
 
+    @Query("SELECT * FROM sparepart_data  WHERE id= :id")
+    suspend fun getDetailData(id: Int): SparepartAllertData
+
     @Query("UPDATE sparepart_data SET is_finished = :finished WHERE id= :id")
     suspend fun finishAllert(id: Int, finished: Boolean = true): Int
 }

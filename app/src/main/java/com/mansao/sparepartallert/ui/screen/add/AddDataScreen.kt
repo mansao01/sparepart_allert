@@ -27,6 +27,7 @@ import androidx.compose.material.icons.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.DateRange
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DropdownMenuItem
@@ -39,6 +40,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -54,6 +56,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -62,6 +65,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
+import coil.compose.SubcomposeAsyncImage
 import com.mansao.sparepartallert.ui.common.UiState
 import com.mansao.sparepartallert.utils.copyUriToInternalStorage
 import kotlinx.coroutines.coroutineScope
@@ -108,129 +112,135 @@ fun AddDataContent(
     val note by addDataViewModel.note.collectAsStateWithLifecycle()
     val imagePath by addDataViewModel.imagePath.collectAsStateWithLifecycle()
 
-    Scaffold(
-        topBar = { AddDataTopBar { navigateBack() } }
-    ) { scaffoldPadding ->
-        Column(
-            Modifier
-                .padding(scaffoldPadding)
-                .padding(horizontal = 12.dp)
-                .verticalScroll(rememberScrollState())
-        ) {
+    Surface(
+        modifier = Modifier.fillMaxSize(),
+        color = MaterialTheme.colorScheme.background
+    ) {
+        Scaffold(
+            topBar = { AddDataTopBar { navigateBack() } }
+        ) { scaffoldPadding ->
 
-            OutlinedTextField(
-                value = soNumber,
-                onValueChange = { addDataViewModel.onSoNumberChanged(it) }, // Pass data to VM
-                label = { Text(text = "soNumber") },
-                placeholder = { Text(text = "soNumber") },
-                leadingIcon = {
-                    Icon(
-                        imageVector = Icons.Outlined.Person,
-                        contentDescription = null
-                    )
-                },
-                singleLine = true,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 16.dp),
-                shape = RoundedCornerShape(16.dp),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                keyboardActions = KeyboardActions(onDone = {
-                    if (valueChecker(
-                            soNumber,
-                            machineId,
-                            note
-                        )
-                    ) keyboardController?.hide()
-                })
-            )
-
-            FormDatePicker(
-                selectedDate = date,
-                onDateSelected = { chosenDate -> addDataViewModel.onDateChanged(chosenDate) },
-                label = "Date",
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 16.dp)
-            )
-
-            // --- Form Dropdown Component BANK
-            FormDropDown(
-                selectedOption = bank,
-                options = addDataViewModel.bankOptions,
-                onOptionSelected = { chosenBank -> addDataViewModel.onBankChanged(chosenBank) },
-                dropdownUsage = "Bank",
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 16.dp)
-            )
-
-            FormDropDown(
-                selectedOption = machineType,
-                options = addDataViewModel.machineOptions,
-                onOptionSelected = { chosenMachineType ->
-                    addDataViewModel.onMachineTypeChanged(
-                        chosenMachineType
-                    )
-                },
-                dropdownUsage = "Machine Type",
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 16.dp)
-            )
-
-            OutlinedTextField(
-                value = machineId,
-                onValueChange = { addDataViewModel.onMachineIdChanged(it) }, // Pass data to VM
-                label = { Text(text = "machineId") },
-                placeholder = { Text(text = "machineId") },
-                leadingIcon = {
-                    Icon(
-                        imageVector = Icons.Outlined.Person,
-                        contentDescription = null
-                    )
-                },
-                singleLine = true,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 16.dp),
-                shape = RoundedCornerShape(16.dp)
-            )
-
-            OutlinedTextField(
-                value = note,
-                onValueChange = { addDataViewModel.onNoteChanged(it) }, // Pass data to VM
-                label = { Text(text = "note") },
-                placeholder = { Text(text = "note") },
-                leadingIcon = {
-                    Icon(
-                        imageVector = Icons.Outlined.Person,
-                        contentDescription = null
-                    )
-                },
-                singleLine = true,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 16.dp),
-                shape = RoundedCornerShape(16.dp)
-            )
-
-            Spacer(Modifier.padding(top = 12.dp))
-            FormImagePicker(
-                selectedImagePath = imagePath,
-                onImagePathImagePathChanged = { addDataViewModel.onImagePathChanged(it) }
-            )
-
-            Button(
-                modifier = Modifier
-                    .padding(top = 12.dp)
-                    .fillMaxWidth(),
-                onClick = {
-                    // No need to create the object here anymore! ViewModel manages its own fields.
-                    addDataViewModel.insertData()
-                }
+            Column(
+                Modifier
+                    .padding(scaffoldPadding)
+                    .padding(horizontal = 12.dp)
+                    .verticalScroll(rememberScrollState())
             ) {
-                Text("Save")
+
+                OutlinedTextField(
+                    value = soNumber,
+                    onValueChange = { addDataViewModel.onSoNumberChanged(it) }, // Pass data to VM
+                    label = { Text(text = "soNumber") },
+                    placeholder = { Text(text = "soNumber") },
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Icons.Outlined.Person,
+                            contentDescription = null
+                        )
+                    },
+                    singleLine = true,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 16.dp),
+                    shape = RoundedCornerShape(16.dp),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    keyboardActions = KeyboardActions(onDone = {
+                        if (valueChecker(
+                                soNumber,
+                                machineId,
+                                note
+                            )
+                        ) keyboardController?.hide()
+                    })
+                )
+
+                FormDatePicker(
+                    selectedDate = date,
+                    onDateSelected = { chosenDate -> addDataViewModel.onDateChanged(chosenDate) },
+                    label = "Date",
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 16.dp)
+                )
+
+                // --- Form Dropdown Component BANK
+                FormDropDown(
+                    selectedOption = bank,
+                    options = addDataViewModel.bankOptions,
+                    onOptionSelected = { chosenBank -> addDataViewModel.onBankChanged(chosenBank) },
+                    dropdownUsage = "Bank",
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 16.dp)
+                )
+
+                FormDropDown(
+                    selectedOption = machineType,
+                    options = addDataViewModel.machineOptions,
+                    onOptionSelected = { chosenMachineType ->
+                        addDataViewModel.onMachineTypeChanged(
+                            chosenMachineType
+                        )
+                    },
+                    dropdownUsage = "Machine Type",
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 16.dp)
+                )
+
+                OutlinedTextField(
+                    value = machineId,
+                    onValueChange = { addDataViewModel.onMachineIdChanged(it) }, // Pass data to VM
+                    label = { Text(text = "machineId") },
+                    placeholder = { Text(text = "machineId") },
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Icons.Outlined.Person,
+                            contentDescription = null
+                        )
+                    },
+                    singleLine = true,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 16.dp),
+                    shape = RoundedCornerShape(16.dp)
+                )
+
+                OutlinedTextField(
+                    value = note,
+                    onValueChange = { addDataViewModel.onNoteChanged(it) }, // Pass data to VM
+                    label = { Text(text = "note") },
+                    placeholder = { Text(text = "note") },
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Icons.Outlined.Person,
+                            contentDescription = null
+                        )
+                    },
+                    singleLine = true,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 16.dp),
+                    shape = RoundedCornerShape(16.dp)
+                )
+
+                Spacer(Modifier.padding(top = 12.dp))
+                FormImagePicker(
+                    selectedImagePath = imagePath,
+                    onImagePathImagePathChanged = { addDataViewModel.onImagePathChanged(it) }
+                )
+
+                Button(
+                    modifier = Modifier
+                        .padding(top = 12.dp)
+                        .fillMaxWidth(),
+                    onClick = {
+                        // No need to create the object here anymore! ViewModel manages its own fields.
+                        addDataViewModel.insertData()
+                    }
+                ) {
+                    Text("Save")
+                }
             }
         }
     }
@@ -250,18 +260,16 @@ fun valueChecker(
 
 @Composable
 fun FormImagePicker(
-    selectedImagePath: String, // Observes the file path string from ViewModel
+    selectedImagePath: String,
     onImagePathImagePathChanged: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
-    // Register the modern System Photo Picker activity contract
     val photoPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
     ) { temporaryUri ->
-        // This callback triggers after the user closes the gallery picker
         if (temporaryUri != null) {
             scope.launch {
                 val savedFilePath = copyUriToInternalStorage(context, temporaryUri)
@@ -279,7 +287,6 @@ fun FormImagePicker(
             .clip(RoundedCornerShape(16.dp))
             .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(16.dp))
             .clickable {
-                // Launch the system gallery filtering exclusively for images
                 photoPickerLauncher.launch(
                     PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
                 )
@@ -313,7 +320,6 @@ fun FormImagePicker(
         }
     }
 }
-
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

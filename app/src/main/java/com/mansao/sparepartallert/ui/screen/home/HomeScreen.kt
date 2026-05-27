@@ -3,6 +3,7 @@ package com.mansao.sparepartallert.ui.screen.home
 import android.util.Log
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -11,7 +12,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
@@ -33,18 +36,23 @@ fun HomeScreen(
     Scaffold(
         floatingActionButton = { AddListFAB(navigateToAdd) }
     ) { scaffoldPadding ->
-        Column(Modifier.padding(scaffoldPadding)) {
+        Surface(
+            modifier = Modifier.fillMaxSize(),
+            color = MaterialTheme.colorScheme.background
+        ) {
+            Column(Modifier.padding(scaffoldPadding)) {
 
-            homeScreenViewModel.uiState.collectAsState(initial = UiState.Standby).value.let { uiState ->
-                when (uiState) {
-                    is UiState.Error -> {}
-                    UiState.Standby -> {}
-                    is UiState.Success -> {
-                        HomeScreenContent(
-                            dataList = uiState.data,
-                            navigateToDetail = navigateToDetail,
-                            sharedViewModel = sharedViewModel
-                        )
+                homeScreenViewModel.uiState.collectAsState(initial = UiState.Standby).value.let { uiState ->
+                    when (uiState) {
+                        is UiState.Error -> {}
+                        UiState.Standby -> {}
+                        is UiState.Success -> {
+                            HomeScreenContent(
+                                dataList = uiState.data,
+                                navigateToDetail = navigateToDetail,
+                                sharedViewModel = sharedViewModel
+                            )
+                        }
                     }
                 }
             }
